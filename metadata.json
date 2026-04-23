@@ -1,0 +1,14 @@
+{
+  "name": "RestoPro Sénégal",
+  "description": "Système complet de gestion pour restaurants au Sénégal : Menu digital, commandes WhatsApp, suivi des ventes et paiements simplifiés (Wave/Orange Money).",
+  "requestFramePermissions": [
+    "camera",
+    "microphone",
+    "geolocation"
+  ],
+  "majorCapabilities": [
+    "pwa",
+    "dashboard",
+    "order-management"
+  ]
+}

@@ -1,0 +1,62 @@
+/**
+ * Logic Invariants:
+ * 1. Restaurants are owned by a specific ownerId (UID).
+ * 2. Categories and Menu Items belong to a restaurant and can only be modified by the owner.
+ * 3. Orders are created by anyone, but can only be modified by the restaurant owner.
+ * 4. PII (phone, address) in user profiles must be restricted.
+ */
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(restaurantId) {
+      return isSignedIn() && 
+        get(/databases/$(database)/documents/restaurants/$(restaurantId)).data.ownerId == request.auth.uid;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // Restaurant Rules
+    match /restaurants/{restaurantId} {
+      allow read: if true; // Public menu access
+      allow create: if isSignedIn() && request.resource.data.ownerId == request.auth.uid;
+      allow update: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      
+      // Categories
+      match /categories/{categoryId} {
+        allow read: if true;
+        allow write: if isOwner(restaurantId);
+      }
+      
+      // Menu Items
+      match /menu_items/{itemId} {
+        allow read: if true;
+        allow write: if isOwner(restaurantId);
+      }
+      
+      // Orders
+      match /orders/{orderId} {
+        allow create: if true; // Clients can create orders
+        allow read: if isOwner(restaurantId) || (isSignedIn() && resource.data.customerId == request.auth.uid);
+        allow update: if isOwner(restaurantId);
+      }
+      
+      // Expenses
+      match /expenses/{expenseId} {
+        allow read, write: if isOwner(restaurantId);
+      }
+    }
+  }
+}

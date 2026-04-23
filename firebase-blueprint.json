@@ -1,0 +1,134 @@
+{
+  "entities": {
+    "Restaurant": {
+      "title": "Restaurant",
+      "description": "Informations du restaurant",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "logoUrl": { "type": "string", "format": "uri" },
+        "address": { "type": "string" },
+        "phone": { "type": "string" },
+        "waveNumber": { "type": "string" },
+        "orangeMoneyNumber": { "type": "string" },
+        "waveQrUrl": { "type": "string", "format": "uri" },
+        "orangeQrUrl": { "type": "string", "format": "uri" },
+        "deliveryZones": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": { "type": "string" },
+              "fee": { "type": "number" }
+            }
+          }
+        },
+        "taxRate": { "type": "number" },
+        "isOpen": { "type": "boolean" },
+        "ownerId": { "type": "string" }
+      },
+      "required": ["name", "ownerId"]
+    },
+    "Category": {
+      "title": "Catégorie",
+      "description": "Catégories du menu",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "restaurantId": { "type": "string" },
+        "order": { "type": "number" }
+      },
+      "required": ["name", "restaurantId"]
+    },
+    "MenuItem": {
+      "title": "Article du Menu",
+      "description": "Plats et boissons",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "price": { "type": "number" },
+        "categoryId": { "type": "string" },
+        "photoUrl": { "type": "string" },
+        "isAvailable": { "type": "boolean" },
+        "isNew": { "type": "boolean" },
+        "isSpecial": { "type": "boolean" },
+        "restaurantId": { "type": "string" }
+      },
+      "required": ["name", "price", "categoryId", "restaurantId"]
+    },
+    "Order": {
+      "title": "Commande",
+      "description": "Détails de la commande client",
+      "type": "object",
+      "properties": {
+        "restaurantId": { "type": "string" },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string" },
+              "name": { "type": "string" },
+              "price": { "type": "number" },
+              "quantity": { "type": "number" }
+            }
+          }
+        },
+        "total": { "type": "number" },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "payment_signaled", "paid", "preparing", "ready", "delivered", "cancelled"]
+        },
+        "paymentMethod": { "type": "string" },
+        "paymentReference": { "type": "string" },
+        "customerName": { "type": "string" },
+        "customerPhone": { "type": "string" },
+        "deliveryAddress": { "type": "string" },
+        "tableNumber": { "type": "string" },
+        "serviceType": {
+          "type": "string",
+          "enum": ["on_site", "takeaway", "delivery"]
+        },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["restaurantId", "items", "total", "status", "serviceType"]
+    },
+    "Expense": {
+      "title": "Dépense",
+      "description": "Dépenses du restaurant",
+      "type": "object",
+      "properties": {
+        "restaurantId": { "type": "string" },
+        "amount": { "type": "number" },
+        "description": { "type": "string" },
+        "date": { "type": "string", "format": "date-time" },
+        "category": { "type": "string" }
+      },
+      "required": ["restaurantId", "amount", "date"]
+    }
+  },
+  "firestore": {
+    "/restaurants/{restaurantId}": {
+      "schema": "Restaurant",
+      "description": "Restaurants config"
+    },
+    "/restaurants/{restaurantId}/categories/{categoryId}": {
+      "schema": "Category",
+      "description": "Menu categories"
+    },
+    "/restaurants/{restaurantId}/menu_items/{itemId}": {
+      "schema": "MenuItem",
+      "description": "Menu items"
+    },
+    "/restaurants/{restaurantId}/orders/{orderId}": {
+      "schema": "Order",
+      "description": "Customer orders"
+    },
+    "/restaurants/{restaurantId}/expenses/{expenseId}": {
+      "schema": "Expense",
+      "description": "Business expenses"
+    }
+  }
+}
